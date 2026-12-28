@@ -51,7 +51,7 @@ flowchart LR
 - The doctor has to sign in before a link opens, because only two API routes are public.
 - Share links don't expire and can't be switched off.
 - Files have public addresses. Real use would need private storage and signed links.
-- The test results table is a placeholder: values aren't read from the documents.
+- Test values aren't read from the documents.
 
 ## Run it locally
 
