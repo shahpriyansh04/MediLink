@@ -1,40 +1,78 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# MediLink
 
-## Getting Started
+Keep your medical records in one place and share them with a doctor through a link. Built by two people for a hackathon in March 2024.
 
-First, run the development server:
+**[Demo](https://byte-me.vercel.app)**
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+> This is a prototype. Records are stored at public file addresses, so don't upload real medical documents.
+
+[What we built](#what-we-built) · [Tech stack and why](#tech-stack-and-why) · [Decisions](#decisions-worth-explaining) · [Limits](#limits) · [Run it](#run-it-locally) · [Team](#team)
+
+## The problem
+
+Medical records end up as paper, photos and email attachments. At a new doctor, the patient has to find them all again. MediLink keeps them together and gives the doctor one link.
+
+## What we built
+
+```mermaid
+flowchart LR
+  P[Patient] --> A[Next.js app]
+  A --> C[Clerk accounts]
+  A --> S[(Supabase: records and files)]
+  A --> L[Share link] --> D[Doctor reads and adds notes]
+  A --> O[Assistant]
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Records.** Upload PDFs and images, each with a name and date.
+- **Sharing.** A link opens the patient's records in a separate view for the doctor.
+- **Doctor's notes.** Whoever opens the link can add notes to a record, and the patient sees them.
+- **Profile.** Age, weight, height and blood group are asked once, after sign-up.
+- **Assistant.** A chatbot answers short health questions using that profile, and shows its reply as it is written.
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+## Tech stack and why
 
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+| Technology | What it does here | Why it fits |
+|---|---|---|
+| **Next.js, TypeScript** | Pages and API routes | One project for both, which saves time in a hackathon |
+| **Supabase** | Database and file storage | Records need a table and a place for files, and one service has both. It also generates TypeScript types from the tables |
+| **Clerk** | Accounts | Sign-up, sessions and account pages are ready-made, and login is a bad thing to rush |
+| **React Query** | Loads and refreshes records | Handles loading states, and updates the list after an upload |
+| **OpenAI, Vercel AI SDK** | Assistant | The SDK streams the reply, so a short wait feels shorter |
+| **Tailwind CSS** | Styling | Fast to build with |
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
+## Decisions worth explaining
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+- **One link for everything.** The patient shares once instead of sending files one by one. The cost is that any signed-in person who has the link can read the records.
+- **The profile travels with the session.** It is also stored in Clerk, so the assistant gets it without another database request.
+- **Accounts stay in step.** Clerk tells the app when a user is created or deleted, and the app updates its own table.
 
-## Learn More
+## Limits
 
-To learn more about Next.js, take a look at the following resources:
+- The doctor has to sign in before a link opens, because only two API routes are public.
+- Share links don't expire and can't be switched off.
+- Files have public addresses. Real use would need private storage and signed links.
+- The test results table is a placeholder: values aren't read from the documents.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Run it locally
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+Create `.env.local`:
 
-## Deploy on Vercel
+```sh
+NEXT_PUBLIC_SUPABASE_KEY=
+NEXT_PUBLIC_OPENAI_API_KEY=
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The Supabase project address is set in [`src/lib/supabase.ts`](src/lib/supabase.ts). Change it to yours. The tables are described in [`types/supabase-database.ts`](types/supabase-database.ts), and files go in a storage bucket named `records`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+```sh
+npm install
+npm run dev
+```
+
+`NEXT_PUBLIC_` variables are visible in the browser, so use an OpenAI key with a low limit and only on your own machine.
+
+## Team
+
+[shahpriyansh04](https://github.com/shahpriyansh04) and [Yugtgupta](https://github.com/Yugtgupta).
